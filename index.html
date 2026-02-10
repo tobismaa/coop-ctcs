@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CTCS Cooperative - Login</title>
+    <link rel="stylesheet" href="./css/auth.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="auth-container">
+        <div class="logo">
+            <i class="fas fa-handshake"></i>
+            <h1>CTCS Cooperative</h1>
+            <p>Member Management System</p>
+        </div>
+
+        <div class="auth-card">
+            <h2><i class="fas fa-sign-in-alt"></i> Login</h2>
+
+            <div id="errorMessage"></div>
+
+            <form id="loginForm">
+                <!-- CHANGED: Username instead of Email -->
+                <div class="form-group">
+                    <label><i class="fas fa-user"></i> Username</label>
+                    <input type="text" id="username" required placeholder="Enter your username">
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fas fa-lock"></i> Password</label>
+                    <input type="password" id="password" required placeholder="Enter your password">
+                    <small style="color: #666; font-size: 12px; display: block; margin-top: 5px;">
+                        <i class="fas fa-info-circle"></i> Use your username, not email
+                    </small>
+                </div>
+
+                <button type="submit" class="btn btn-primary" id="loginBtn">
+                    <i class="fas fa-sign-in-alt"></i>
+                    <span id="btnText">Login</span>
+                    <div class="spinner" style="display: none;"></div>
+                </button>
+            </form>
+
+            <div class="auth-links">
+                <p>New member? <a href="signup.html">Sign up here</a></p>
+                <p><i class="fas fa-info-circle"></i> New accounts need admin approval</p>
+                <p><i class="fas fa-key"></i> Forgot password? <a href="forgot-password.html">Reset here</a></p>
+            </div>
+        </div>
+
+        <!-- Demo Credentials Info (Optional - for testing) -->
+        <div style="margin-top: 20px; text-align: center; color: #666; font-size: 0.85rem;">
+            <p><i class="fas fa-code"></i> Demo: Use any registered username</p>
+        </div>
+    </div>
+
+    <script src="./js/auth.js"></script>
+</body>
+</html>

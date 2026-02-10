@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apply for Loan - CTCS Cooperative</title>
+    <link rel="stylesheet" href="./css/member.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo">
+            <i class="fas fa-handshake"></i>
+            <h2>CTCS Cooperative</h2>
+        </div>
+
+        <nav class="nav-menu">
+            <a href="member.html" class="nav-item">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="loan-request.html" class="nav-item active">
+                <i class="fas fa-file-invoice-dollar"></i>
+                <span>Apply Loan</span>
+            </a>
+            <a href="statement.html" class="nav-item">
+                <i class="fas fa-chart-line"></i>
+                <span>Statement</span>
+            </a>
+            <a href="notifications.html" class="nav-item">
+                <i class="fas fa-bell"></i>
+                <span>Notifications</span>
+            </a>
+        </nav>
+
+        <div class="user-info">
+            <div class="user-avatar" id="userAvatar">M</div>
+            <div>
+                <p class="user-name" id="userName">Member</p>
+                <button class="logout-btn" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <header class="header">
+            <h1>Apply for Loan</h1>
+            <div class="date-display">
+                <i class="fas fa-calendar"></i>
+                <span id="currentDate"></span>
+            </div>
+        </header>
+
+        <div class="card-section">
+            <div class="info-box">
+                <h4><i class="fas fa-info-circle"></i> Loan Information</h4>
+                <p><i class="fas fa-money-bill-wave"></i> Maximum loan amount: ₦500,000</p>
+                <p><i class="fas fa-percentage"></i> Interest rate: 10% per annum</p>
+                <p><i class="fas fa-calendar-alt"></i> Maximum duration: 12 months</p>
+                <p><i class="fas fa-clock"></i> Processing time: 3-5 working days</p>
+            </div>
+
+            <form id="loanForm">
+                <div class="form-group">
+                    <label><i class="fas fa-money-bill-wave"></i> Loan Amount (₦)</label>
+                    <input type="number" id="amount" min="1000" max="500000" required placeholder="Enter amount">
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fas fa-bullseye"></i> Purpose of Loan</label>
+                    <select id="purpose" required>
+                        <option value="">Select purpose</option>
+                        <option value="Business">Business</option>
+                        <option value="Education">Education</option>
+                        <option value="Medical">Medical</option>
+                        <option value="House Renovation">House Renovation</option>
+                        <option value="Vehicle Purchase">Vehicle Purchase</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fas fa-calendar-alt"></i> Duration (Months)</label>
+                    <select id="duration" required>
+                        <option value="">Select duration</option>
+                        <option value="3">3 months</option>
+                        <option value="6">6 months</option>
+                        <option value="9">9 months</option>
+                        <option value="12">12 months</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fas fa-file-alt"></i> Additional Notes (Optional)</label>
+                    <textarea id="notes" placeholder="Any additional information..."></textarea>
+                </div>
+
+                <div class="form-action-box">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-paper-plane"></i> Submit Loan Application
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="./js/member.js"></script>
+</body>
+</html>

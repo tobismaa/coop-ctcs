@@ -1,0 +1,1837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - CTCS Cooperative</title>
+    <link rel="stylesheet" href="./css/member.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .admin-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .tab-btn.active {
+            background: #007bff;
+            color: white;
+            border-color: #007bff;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .user-list, .contribution-list, .loan-list, .withdrawal-list {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .user-item, .contribution-item, .loan-item, .withdrawal-item {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-item:last-child, .contribution-item:last-child, .loan-item:last-child, .withdrawal-item:last-child {
+            border-bottom: none;
+        }
+
+        .user-info h4, .contribution-info h4, .loan-info h4, .withdrawal-info h4 {
+            margin: 0 0 5px 0;
+        }
+
+        .user-meta, .contribution-meta, .loan-meta, .withdrawal-meta {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .user-actions, .contribution-actions, .loan-actions, .withdrawal-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-approve {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .btn-reject {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .btn-make-admin {
+            background: #6f42c1;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .btn-deactivate {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .btn-view {
+            background: #17a2b8;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .btn-export {
+            background: #20c997;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-left: auto;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+
+        .status-pending { background: #ffc107; color: #000; }
+        .status-active { background: #28a745; color: white; }
+        .status-admin { background: #6f42c1; color: white; }
+        .status-approved { background: #28a745; color: white; }
+        .status-rejected { background: #dc3545; color: white; }
+        .status-processing { background: #17a2b8; color: white; }
+        .status-disbursed { background: #6f42c1; color: white; }
+
+        .count-badge {
+            background: #dc3545;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 12px;
+            margin-left: 5px;
+        }
+
+        /* Excel Import Section */
+        .excel-import {
+            background: #f8f9fa;
+            border: 2px dashed #007bff;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .excel-import input[type="file"] {
+            margin: 10px 0;
+        }
+
+        .excel-import .form-group {
+            text-align: left;
+            margin: 15px 0;
+        }
+
+        .excel-import textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        /* Admin Stats Cards */
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .summary-card h3 {
+            margin: 0 0 10px 0;
+            font-size: 16px;
+            color: #666;
+        }
+
+        .summary-card .amount {
+            font-size: 28px;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        .summary-card .subtext {
+            font-size: 12px;
+            color: #999;
+            margin: 5px 0 0 0;
+        }
+
+        /* Spinner Styles */
+        .spinner-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            display: none;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #007bff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .spinner-text {
+            color: white;
+            margin-top: 20px;
+            font-size: 16px;
+            text-align: center;
+        }
+
+        /* Import Results Modal */
+        .import-results-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            display: none;
+        }
+
+        .import-results-content {
+            background: white;
+            width: 90%;
+            max-width: 1200px;
+            max-height: 80vh;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 30px rgba(0,0,0,0.3);
+        }
+
+        .import-results-header {
+            background: #007bff;
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .import-results-header h2 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        .close-results-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 28px;
+            cursor: pointer;
+            padding: 0;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background 0.3s;
+        }
+
+        .close-results-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .import-results-body {
+            padding: 20px;
+            overflow-y: auto;
+            max-height: 60vh;
+        }
+
+        .import-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .summary-item {
+            text-align: center;
+            padding: 15px;
+            border-radius: 5px;
+        }
+
+        .summary-item.success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+
+        .summary-item.failed {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+
+        .summary-item.total {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+
+        .summary-number {
+            font-size: 32px;
+            font-weight: bold;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .summary-label {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .results-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .results-tab {
+            padding: 10px 20px;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-weight: 500;
+            color: #6c757d;
+        }
+
+        .results-tab.active {
+            color: #007bff;
+            border-bottom-color: #007bff;
+        }
+
+        .results-table-container {
+            overflow-x: auto;
+        }
+
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        .results-table th {
+            background: #f8f9fa;
+            padding: 12px 15px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid #dee2e6;
+            color: #495057;
+        }
+
+        .results-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #dee2e6;
+            vertical-align: top;
+        }
+
+        .results-table tr.success-row {
+            background-color: #f8fff9;
+        }
+
+        .results-table tr.success-row:hover {
+            background-color: #e8f7eb;
+        }
+
+        .results-table tr.failed-row {
+            background-color: #fff8f8;
+        }
+
+        .results-table tr.failed-row:hover {
+            background-color: #f7e8e8;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .status-success {
+            background-color: #28a745;
+        }
+
+        .status-failed {
+            background-color: #dc3545;
+        }
+
+        .amount-positive {
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        .amount-negative {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .error-details {
+            max-width: 300px;
+            word-wrap: break-word;
+            color: #721c24;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <!-- Spinner Overlay -->
+    <div id="spinnerOverlay" class="spinner-overlay">
+        <div>
+            <div class="spinner"></div>
+            <div class="spinner-text" id="spinnerText">Processing Excel Import...</div>
+        </div>
+    </div>
+
+    <!-- Import Results Modal -->
+    <div id="importResultsModal" class="import-results-modal">
+        <div class="import-results-content">
+            <div class="import-results-header">
+                <h2>Excel Import Results</h2>
+                <button class="close-results-btn" onclick="closeImportResults()">×</button>
+            </div>
+            <div class="import-results-body">
+                <div class="import-summary" id="importSummary">
+                    <!-- Summary will be inserted here -->
+                </div>
+
+                <div class="results-tabs">
+                    <button class="results-tab active" onclick="showResultsTab('all')">All Results</button>
+                    <button class="results-tab" onclick="showResultsTab('success')">Successful</button>
+                    <button class="results-tab" onclick="showResultsTab('failed')">Failed</button>
+                </div>
+
+                <div class="results-table-container">
+                    <table class="results-table" id="importResultsTable">
+                        <thead>
+                            <tr>
+                                <th>Row</th>
+                                <th>Status</th>
+                                <th>Member ID</th>
+                                <th>Member Name</th>
+                                <th>Amount</th>
+                                <th>Type</th>
+                                <th>Balance Before</th>
+                                <th>Balance After</th>
+                                <th>Details / Error</th>
+                            </tr>
+                        </thead>
+                        <tbody id="importResultsBody">
+                            <!-- Results will be inserted here -->
+                        </tbody>
+                    </table>
+                    <div id="noResultsMessage" class="no-results" style="display: none;">
+                        No results to display
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo">
+            <i class="fas fa-user-shield"></i>
+            <h2>Admin Portal</h2>
+        </div>
+
+        <nav class="nav-menu">
+            <a href="#" class="nav-item active" onclick="showTab('dashboard')">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="#" class="nav-item" onclick="showTab('pending')">
+                <i class="fas fa-user-clock"></i>
+                <span>Pending Approvals</span>
+                <span class="notification-badge" id="pendingCount">0</span>
+            </a>
+            <a href="#" class="nav-item" onclick="showTab('contributions')">
+                <i class="fas fa-hand-holding-usd"></i>
+                <span>Pending Contributions</span>
+                <span class="notification-badge" id="pendingContributionsCount">0</span>
+            </a>
+            <a href="#" class="nav-item" onclick="showTab('members')">
+                <i class="fas fa-users"></i>
+                <span>All Members</span>
+            </a>
+            <a href="#" class="nav-item" onclick="showTab('loans')">
+                <i class="fas fa-file-invoice-dollar"></i>
+                <span>Pending Loans</span>
+                <span class="notification-badge" id="pendingLoansCount">0</span>
+            </a>
+            <a href="#" class="nav-item" onclick="showTab('withdrawals')">
+                <i class="fas fa-money-bill-wave"></i>
+                <span>Pending Withdrawals</span>
+                <span class="notification-badge" id="pendingWithdrawalsCount">0</span>
+            </a>
+            <a href="#" class="nav-item" onclick="showTab('excel')">
+                <i class="fas fa-file-excel"></i>
+                <span>Excel Import/Export</span>
+            </a>
+        </nav>
+
+        <div class="user-info">
+            <div class="user-avatar" id="adminAvatar">A</div>
+            <div>
+                <p class="user-name" id="adminName">Admin</p>
+                <button class="logout-btn" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <header class="header">
+            <h1 id="pageTitle">Admin Dashboard</h1>
+            <div class="date-display">
+                <i class="fas fa-calendar"></i>
+                <span id="currentDate"></span>
+            </div>
+        </header>
+
+        <!-- Admin Controls -->
+        <div class="admin-controls">
+            <button class="tab-btn active" onclick="showTab('dashboard')">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </button>
+            <button class="tab-btn" onclick="showTab('pending')">
+                <i class="fas fa-user-clock"></i> User Approvals
+                <span id="pendingCountBtn" class="count-badge">0</span>
+            </button>
+            <button class="tab-btn" onclick="showTab('contributions')">
+                <i class="fas fa-hand-holding-usd"></i> Contributions
+                <span id="pendingContributionsBtn" class="count-badge">0</span>
+            </button>
+            <button class="tab-btn" onclick="showTab('members')">
+                <i class="fas fa-users"></i> All Members
+            </button>
+            <button class="tab-btn" onclick="showTab('loans')">
+                <i class="fas fa-file-invoice-dollar"></i> Pending Loans
+                <span id="pendingLoansBtn" class="count-badge">0</span>
+            </button>
+            <button class="tab-btn" onclick="showTab('withdrawals')">
+                <i class="fas fa-money-bill-wave"></i> Pending Withdrawals
+                <span id="pendingWithdrawalsBtn" class="count-badge">0</span>
+            </button>
+            <button class="tab-btn" onclick="showTab('excel')">
+                <i class="fas fa-file-excel"></i> Transaction Processing
+            </button>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboardTab" class="tab-content active">
+            <div class="summary-cards">
+                <div class="summary-card">
+                    <h3>Total Members</h3>
+                    <p class="amount" id="totalMembers">0</p>
+                    <p class="subtext">Registered users</p>
+                </div>
+
+                <div class="summary-card">
+                    <h3>Pending User Approvals</h3>
+                    <p class="amount" id="pendingApprovals">0</p>
+                    <p class="subtext">Need activation</p>
+                </div>
+
+                <div class="summary-card">
+                    <h3>Pending Contributions</h3>
+                    <p class="amount" id="pendingContributions">0</p>
+                    <p class="subtext">Awaiting approval</p>
+                </div>
+
+                <div class="summary-card">
+                    <h3>Pending Loans</h3>
+                    <p class="amount" id="activeLoans">0</p>
+                    <p class="subtext">Needs review</p>
+                </div>
+
+                <div class="summary-card">
+                    <h3>Pending Withdrawals</h3>
+                    <p class="amount" id="pendingWithdrawals">0</p>
+                    <p class="subtext">Awaiting processing</p>
+                </div>
+
+                <div class="summary-card">
+                    <h3>Total System Balance</h3>
+                    <p class="amount" id="totalBalance">₦0</p>
+                    <p class="subtext">All member funds</p>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="transactions">
+                <h2>Recent Signups</h2>
+                <div class="transaction-list" id="recentSignups">
+                    <p class="text-center" style="padding: 20px; color: #666;">No recent signups</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pending User Approvals Tab -->
+        <div id="pendingTab" class="tab-content">
+            <h2>Users Pending Activation</h2>
+            <div class="user-list" id="pendingUsersList">
+                <p class="text-center" style="padding: 20px; color: #666;">Loading pending users...</p>
+            </div>
+        </div>
+
+        <!-- Pending Contributions Tab -->
+        <div id="contributionsTab" class="tab-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2>Pending Contribution Requests</h2>
+                <button class="btn-export" onclick="exportContributions()">
+                    <i class="fas fa-file-excel"></i> Export to Excel
+                </button>
+            </div>
+            <div class="contribution-list" id="pendingContributionsList">
+                <p class="text-center" style="padding: 20px; color: #666;">Loading contribution requests...</p>
+            </div>
+        </div>
+
+        <!-- All Members Tab -->
+        <div id="membersTab" class="tab-content">
+            <h2>All Members</h2>
+            <div class="user-list" id="allUsersList">
+                <p class="text-center" style="padding: 20px; color: #666;">Loading members...</p>
+            </div>
+        </div>
+
+        <!-- Pending Loans Tab -->
+        <div id="loansTab" class="tab-content">
+            <h2>Pending Loan Applications</h2>
+            <div class="loan-list" id="pendingLoansList">
+                <p class="text-center" style="padding: 20px; color: #666;">Loading pending loans...</p>
+            </div>
+        </div>
+
+        <!-- Pending Withdrawals Tab -->
+        <div id="withdrawalsTab" class="tab-content">
+            <h2>Pending Withdrawal Requests</h2>
+            <div class="withdrawal-list" id="pendingWithdrawalsList">
+                <p class="text-center" style="padding: 20px; color: #666;">Loading pending withdrawals...</p>
+            </div>
+        </div>
+
+        <!-- Excel Import/Export Tab -->
+        <div id="excelTab" class="tab-content">
+            <h2>Excel Import/Export Tools</h2>
+
+            <!-- Export Section -->
+            <div class="excel-import">
+                <h3><i class="fas fa-download"></i> Export Contributions to Excel</h3>
+                <p>Download all contribution records as an Excel file.</p>
+                <button class="btn-export" onclick="exportContributions()" style="margin-top: 10px;">
+                    <i class="fas fa-file-excel"></i> Export Contributions
+                </button>
+            </div>
+
+            <!-- Import Section -->
+            <div class="excel-import">
+                <h3><i class="fas fa-upload"></i> Import Bulk Transactions</h3>
+                <p>Upload an Excel file to process bulk transactions for multiple members.</p>
+
+                <form id="excelImportForm">
+                    <div class="form-group">
+                        <label>Select Excel File (.xlsx, .xls)</label>
+                        <input type="file" id="excelFile" accept=".xlsx,.xls" required>
+                        <p style="font-size: 12px; color: #666; margin-top: 5px;">
+                            <strong>File must have columns: "Member ID", "Amount", "Type" (credit/debit)</strong>
+                            <br><small>Use the member's ID (e.g., CTCS-1) not email address</small>
+                        </p>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Narration for All Transactions</label>
+                        <textarea id="bulkNarration"
+                                 placeholder="Enter a common narration for all these transactions (required)"
+                                 rows="3"
+                                 required></textarea>
+                        <p style="font-size: 12px; color: #666; margin-top: 5px;">
+                            This narration will be added to all transactions in the import
+                        </p>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-upload"></i> Process Import
+                    </button>
+                </form>
+            </div>
+
+            <!-- Template Download -->
+            <div style="background: #e8f4fd; border: 1px solid #b6d4fe; border-radius: 10px; padding: 15px; margin-top: 20px;">
+                <h4><i class="fas fa-file-download"></i> Download Template</h4>
+                <p>Use this template to ensure your Excel file has the correct format.</p>
+                <button class="btn-view" onclick="downloadTemplate()">
+                    <i class="fas fa-download"></i> Download Excel Template
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rejection Reason Modal -->
+    <div id="rejectionModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <h2>Reject Contribution Request</h2>
+            <div id="rejectionContributionInfo" style="background: #f8f9fa; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+                <!-- Contribution info will be inserted here -->
+            </div>
+            <form id="rejectionForm">
+                <div class="form-group">
+                    <label>Rejection Reason (Required)</label>
+                    <textarea id="rejectionReason"
+                             placeholder="Please provide a reason for rejecting this contribution request..."
+                             rows="4"
+                             style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;"
+                             required></textarea>
+                    <p style="font-size: 12px; color: #666; margin-top: 5px;">
+                        This reason will be sent to the member via email
+                    </p>
+                </div>
+                <div class="modal-buttons">
+                    <button type="button" class="btn btn-secondary" onclick="closeRejectionModal()">Cancel</button>
+                    <button type="submit" class="btn btn-danger">Confirm Rejection</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000';
+        let currentAdmin = null;
+        let currentRejectionData = null;
+        let currentImportResults = null;
+        let currentResultsTab = 'all';
+
+        // ========== SPINNER FUNCTIONS ==========
+        function showSpinner(text = 'Processing...') {
+            document.getElementById('spinnerText').textContent = text;
+            document.getElementById('spinnerOverlay').style.display = 'flex';
+        }
+
+        function hideSpinner() {
+            document.getElementById('spinnerOverlay').style.display = 'none';
+        }
+
+        // ========== IMPORT RESULTS MODAL FUNCTIONS ==========
+        function showImportResults(data) {
+            currentImportResults = data;
+            renderImportResults();
+            document.getElementById('importResultsModal').style.display = 'flex';
+        }
+
+        function closeImportResults() {
+            document.getElementById('importResultsModal').style.display = 'none';
+            currentImportResults = null;
+        }
+
+        function showResultsTab(tab) {
+            currentResultsTab = tab;
+
+            // Update tab buttons
+            document.querySelectorAll('.results-tab').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.results-tab').forEach(btn => {
+                if (btn.textContent.toLowerCase().includes(tab)) {
+                    btn.classList.add('active');
+                }
+            });
+
+            renderImportResults();
+        }
+
+        function renderImportResults() {
+            if (!currentImportResults) return;
+
+            const { results, errors, total_rows, successful, failed } = currentImportResults;
+
+            // Update summary
+            const summaryHTML = `
+                <div class="summary-item total">
+                    <span class="summary-number">${total_rows || 0}</span>
+                    <span class="summary-label">Total Rows</span>
+                </div>
+                <div class="summary-item success">
+                    <span class="summary-number">${successful || 0}</span>
+                    <span class="summary-label">Successful</span>
+                </div>
+                <div class="summary-item failed">
+                    <span class="summary-number">${failed || 0}</span>
+                    <span class="summary-label">Failed</span>
+                </div>
+            `;
+            document.getElementById('importSummary').innerHTML = summaryHTML;
+
+            // Combine results and errors for display
+            const allResults = [];
+
+            // Add successful results
+            if (results && results.length > 0) {
+                results.forEach(result => {
+                    allResults.push({
+                        ...result,
+                        status: 'success',
+                        error: null
+                    });
+                });
+            }
+
+            // Add failed errors - We need to parse them better
+            if (errors && errors.length > 0) {
+                // Create a map of member details from successful results
+                const memberDetailsMap = {};
+                if (results && results.length > 0) {
+                    results.forEach(result => {
+                        if (result.member_id) {
+                            memberDetailsMap[result.member_id] = {
+                                member: result.member,
+                                member_id: result.member_id
+                            };
+                        }
+                    });
+                }
+
+                errors.forEach((error, index) => {
+                    // Parse error message to extract row number and details
+                    const rowMatch = error.match(/Row (\d+):/);
+                    const rowNumber = rowMatch ? parseInt(rowMatch[1]) : index + 1;
+                    const errorMessage = error.replace(/Row \d+: /, '');
+
+                    // Try to extract member ID from error if available
+                    let memberId = 'N/A';
+                    let memberName = 'N/A';
+
+                    // Check for member ID patterns in error message
+                    const memberIdPatterns = [
+                        /Member ID: (\S+)/,
+                        /with Member ID: (\S+)/,
+                        /member_id: (\S+)/,
+                        /CTCS-\d+/ // Match CTCS-1, CTCS-2, etc.
+                    ];
+
+                    for (const pattern of memberIdPatterns) {
+                        const match = error.match(pattern);
+                        if (match) {
+                            memberId = match[1] || match[0];
+
+                            // Try to get member name from our map
+                            if (memberDetailsMap[memberId]) {
+                                memberName = memberDetailsMap[memberId].member;
+                            } else {
+                                // If not in map, try to fetch from server
+                                fetchMemberDetails(memberId).then(details => {
+                                    if (details) {
+                                        memberName = details.full_name;
+                                        // Update the display
+                                        updateFailedRowMemberDetails(rowNumber, memberId, memberName);
+                                    }
+                                });
+                            }
+                            break;
+                        }
+                    }
+
+                    // Also check if we have the member ID from the original Excel data
+                    // This would require storing the original row data
+                    const originalRow = currentImportResults.originalData?.[rowNumber - 1];
+                    if (originalRow && originalRow['Member ID']) {
+                        memberId = originalRow['Member ID'];
+                        if (memberDetailsMap[memberId]) {
+                            memberName = memberDetailsMap[memberId].member;
+                        }
+                    }
+
+                    allResults.push({
+                        row: rowNumber,
+                        status: 'failed',
+                        error: errorMessage,
+                        member_id: memberId,
+                        member: memberName,
+                        success: false,
+                        originalRow: originalRow
+                    });
+                });
+            }
+
+            // Sort by row number
+            allResults.sort((a, b) => a.row - b.row);
+
+            // Filter based on current tab
+            let filteredResults = allResults;
+            if (currentResultsTab === 'success') {
+                filteredResults = allResults.filter(r => r.status === 'success');
+            } else if (currentResultsTab === 'failed') {
+                filteredResults = allResults.filter(r => r.status === 'failed');
+            }
+
+            // Render table
+            const tableBody = document.getElementById('importResultsBody');
+            const noResultsMessage = document.getElementById('noResultsMessage');
+
+            if (filteredResults.length === 0) {
+                tableBody.innerHTML = '';
+                noResultsMessage.style.display = 'block';
+            } else {
+                noResultsMessage.style.display = 'none';
+
+                let tableHTML = '';
+                filteredResults.forEach(result => {
+                    const isSuccess = result.status === 'success';
+                    const rowClass = isSuccess ? 'success-row' : 'failed-row';
+                    const statusIcon = isSuccess ?
+                        '<span class="status-indicator status-success"></span> Success' :
+                        '<span class="status-indicator status-failed"></span> Failed';
+
+                    // Get amount from original row if available for failed rows
+                    let amount = result.amount;
+                    let amountClass = 'amount-neutral';
+                    let amountDisplay = 'N/A';
+
+                    if (result.amount !== undefined) {
+                        amountClass = result.amount > 0 ? 'amount-positive' : 'amount-negative';
+                        amountDisplay = `₦${Math.abs(result.amount).toLocaleString()} ${result.amount > 0 ? '(+)' : '(-)'}`;
+                    } else if (result.originalRow && result.originalRow['Amount']) {
+                        // Try to get amount from original Excel data
+                        const originalAmount = parseFloat(result.originalRow['Amount']);
+                        if (!isNaN(originalAmount)) {
+                            amount = result.originalRow['Type'] === 'debit' ? -originalAmount : originalAmount;
+                            amountClass = amount > 0 ? 'amount-positive' : 'amount-negative';
+                            amountDisplay = `₦${Math.abs(originalAmount).toLocaleString()} ${amount > 0 ? '(+)' : '(-)'}`;
+                        }
+                    }
+
+                    // Get type from result or original data
+                    let transactionType = result.type || 'N/A';
+                    if (!transactionType && result.originalRow && result.originalRow['Type']) {
+                        transactionType = result.originalRow['Type'];
+                    }
+
+                    tableHTML += `
+                        <tr class="${rowClass}" data-row="${result.row}" data-member-id="${result.member_id}">
+                            <td>${result.row || 'N/A'}</td>
+                            <td>${statusIcon}</td>
+                            <td>${result.member_id || 'N/A'}</td>
+                            <td>${result.member || 'N/A'}</td>
+                            <td class="${amountClass}">${amountDisplay}</td>
+                            <td>${transactionType}</td>
+                            <td>${result.balance_before !== undefined ? `₦${result.balance_before.toLocaleString()}` : 'N/A'}</td>
+                            <td>${result.balance_after !== undefined ? `₦${result.balance_after.toLocaleString()}` : 'N/A'}</td>
+                            <td class="error-details">${result.error || 'Processed successfully'}</td>
+                        </tr>
+                    `;
+                });
+
+                tableBody.innerHTML = tableHTML;
+            }
+        }
+
+        // Helper function to fetch member details from server
+        async function fetchMemberDetails(memberId) {
+            if (!memberId || memberId === 'N/A') return null;
+
+            try {
+                const response = await fetch(`${API_URL}/user/by-member-id?memberId=${encodeURIComponent(memberId)}`);
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success && data.user) {
+                        return {
+                            full_name: data.user.full_name || data.user.first_name + ' ' + data.user.last_name,
+                            email: data.user.email,
+                            phone: data.user.phone
+                        };
+                    }
+                }
+            } catch (error) {
+                console.error('Error fetching member details:', error);
+            }
+            return null;
+        }
+
+        // Helper function to update failed row with member details
+        function updateFailedRowMemberDetails(rowNumber, memberId, memberName) {
+            const row = document.querySelector(`tr[data-row="${rowNumber}"][data-member-id="${memberId}"]`);
+            if (row) {
+                const memberNameCell = row.querySelector('td:nth-child(4)');
+                if (memberNameCell && memberNameCell.textContent === 'N/A') {
+                    memberNameCell.textContent = memberName;
+                }
+            }
+        }
+        // ========== SECURITY CHECK ==========
+        function checkAdminAuth() {
+            currentAdmin = JSON.parse(localStorage.getItem('user') || '{}');
+            const isAdmin = localStorage.getItem('isAdmin') === 'true';
+
+            if (!currentAdmin.id) {
+                window.location.href = 'index.html';
+                return false;
+            }
+
+            if (!isAdmin || !currentAdmin.is_admin) {
+                alert('Access denied. Admin only.');
+                window.location.href = 'member.html';
+                return false;
+            }
+
+            // Update admin info
+            document.getElementById('adminName').textContent = currentAdmin.full_name || 'Admin';
+            document.getElementById('adminAvatar').textContent =
+                (currentAdmin.full_name?.charAt(0) || 'A').toUpperCase();
+
+            return true;
+        }
+
+        // ========== TAB SYSTEM ==========
+        function showTab(tabName) {
+            // Update buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+            // Activate selected tab
+            event.target.classList.add('active');
+
+            // Also activate corresponding nav item
+            document.querySelectorAll('.nav-item').forEach(item => {
+                if (item.textContent.includes(tabName.charAt(0).toUpperCase() + tabName.slice(1))) {
+                    item.classList.add('active');
+                }
+            });
+
+            document.getElementById(tabName + 'Tab').classList.add('active');
+            document.getElementById('pageTitle').textContent =
+                tabName.charAt(0).toUpperCase() + tabName.slice(1) + ' - Admin';
+
+            // Load tab data
+            if (tabName === 'dashboard') loadDashboardStats();
+            else if (tabName === 'pending') loadPendingUsers();
+            else if (tabName === 'contributions') loadPendingContributions();
+            else if (tabName === 'members') loadAllUsers();
+            else if (tabName === 'loans') loadPendingLoans();
+            else if (tabName === 'withdrawals') loadPendingWithdrawals();
+            else if (tabName === 'excel') setupExcelTab();
+        }
+
+        // ========== LOAD DASHBOARD STATS ==========
+        async function loadDashboardStats() {
+            try {
+                const response = await fetch(`${API_URL}/admin/stats`);
+                const data = await response.json();
+
+                if (data.success) {
+                    // Update main stats
+                    document.getElementById('totalMembers').textContent = data.totalMembers;
+                    document.getElementById('pendingApprovals').textContent = data.pendingApprovals;
+                    document.getElementById('pendingContributions').textContent = data.pendingContributions;
+                    document.getElementById('activeLoans').textContent = data.pendingLoans;
+                    document.getElementById('pendingWithdrawals').textContent = data.pendingWithdrawals;
+                    document.getElementById('totalBalance').textContent = `₦${(data.totalBalance || 0).toLocaleString()}`;
+
+                    // Update count badges
+                    updateCountBadges(data);
+
+                    // Load recent signups
+                    loadRecentSignups();
+                }
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        function updateCountBadges(data) {
+            document.getElementById('pendingCount').textContent = data.pendingApprovals;
+            document.getElementById('pendingCountBtn').textContent = data.pendingApprovals;
+
+            document.getElementById('pendingContributionsCount').textContent = data.pendingContributions;
+            document.getElementById('pendingContributionsBtn').textContent = data.pendingContributions;
+
+            document.getElementById('pendingLoansCount').textContent = data.pendingLoans;
+            document.getElementById('pendingLoansBtn').textContent = data.pendingLoans;
+
+            document.getElementById('pendingWithdrawalsCount').textContent = data.pendingWithdrawals;
+            document.getElementById('pendingWithdrawalsBtn').textContent = data.pendingWithdrawals;
+        }
+
+        // ========== LOAD RECENT SIGNUPS ==========
+        async function loadRecentSignups() {
+            try {
+                const response = await fetch(`${API_URL}/admin/pending-users`);
+                const data = await response.json();
+
+                const container = document.getElementById('recentSignups');
+                container.innerHTML = '';
+
+                if (data.success && data.users.length > 0) {
+                    data.users.slice(0, 5).forEach(user => {
+                        const div = document.createElement('div');
+                        div.className = 'transaction-item';
+                        div.innerHTML = `
+                            <div>
+                                <h4>${user.full_name}</h4>
+                                <p class="date">${user.email} • ${new Date(user.created_at).toLocaleDateString()}</p>
+                                <p style="color: #666; font-size: 12px; margin-top: 5px;">
+                                    <i class="fas fa-phone"></i> ${user.phone || 'No phone'}
+                                </p>
+                            </div>
+                            <div class="user-actions">
+                                <button class="btn-approve" onclick="approveUser(${user.id})">
+                                    <i class="fas fa-check"></i> Approve
+                                </button>
+                                <button class="btn-view" onclick="viewUser(${user.id})">
+                                    <i class="fas fa-eye"></i> View
+                                </button>
+                            </div>
+                        `;
+                        container.appendChild(div);
+                    });
+                } else {
+                    container.innerHTML = '<p class="text-center" style="padding: 20px; color: #666;">No recent signups</p>';
+                }
+            } catch (error) {
+                console.error('Error loading signups:', error);
+            }
+        }
+
+        // ========== LOAD PENDING USERS ==========
+        async function loadPendingUsers() {
+            try {
+                const response = await fetch(`${API_URL}/admin/pending-users`);
+                const data = await response.json();
+
+                const container = document.getElementById('pendingUsersList');
+                container.innerHTML = '';
+
+                if (data.success && data.users.length > 0) {
+                    data.users.forEach(user => {
+                        const div = document.createElement('div');
+                        div.className = 'user-item';
+                        div.innerHTML = `
+                            <div class="user-info">
+                                <h4>${user.full_name}</h4>
+                                <div class="user-meta">
+                                    <p><i class="fas fa-envelope"></i> ${user.email} • <i class="fas fa-phone"></i> ${user.phone || 'N/A'}</p>
+                                    <p><i class="fas fa-calendar"></i> Applied: ${new Date(user.created_at).toLocaleDateString()}</p>
+                                    <p><i class="fas fa-info-circle"></i> Contribution Setup: ${user.contribution_setup_complete ? 'Complete' : 'Pending'}</p>
+                                </div>
+                            </div>
+                            <div class="user-actions">
+                                <button class="btn-approve" onclick="approveUser(${user.id})">
+                                    <i class="fas fa-check"></i> Activate
+                                </button>
+                                <button class="btn-make-admin" onclick="makeUserAdmin(${user.id})">
+                                    <i class="fas fa-user-shield"></i> Make Admin
+                                </button>
+                            </div>
+                        `;
+                        container.appendChild(div);
+                    });
+                } else {
+                    container.innerHTML = '<p class="text-center" style="padding: 40px; color: #666;">No pending user approvals</p>';
+                }
+            } catch (error) {
+                console.error('Error loading pending users:', error);
+            }
+        }
+
+        // ========== LOAD PENDING CONTRIBUTIONS ==========
+        async function loadPendingContributions() {
+            try {
+                const response = await fetch(`${API_URL}/admin/pending-contributions`);
+                const data = await response.json();
+
+                const container = document.getElementById('pendingContributionsList');
+                container.innerHTML = '';
+
+                if (data.success && data.contributions.length > 0) {
+                    data.contributions.forEach(contribution => {
+                        const div = document.createElement('div');
+                        div.className = 'contribution-item';
+
+                        const isInitial = contribution.is_initial ? ' (Initial Setup)' : ' (Update)';
+                        const statusBadge = `<span class="status-badge status-pending">Pending</span>`;
+
+                        div.innerHTML = `
+                            <div class="contribution-info">
+                                <h4>${contribution.full_name} ${statusBadge} ${isInitial}</h4>
+                                <div class="contribution-meta">
+                                    <p><i class="fas fa-envelope"></i> ${contribution.email} • <i class="fas fa-phone"></i> ${contribution.phone || 'N/A'}</p>
+                                    <p><i class="fas fa-money-bill-wave"></i> Amount: ₦${parseFloat(contribution.amount).toLocaleString()}</p>
+                                    <p><i class="fas fa-comment"></i> Reason: ${contribution.reason || 'Not specified'}</p>
+                                    <p><i class="fas fa-calendar"></i> Requested: ${new Date(contribution.created_at).toLocaleString()}</p>
+                                </div>
+                            </div>
+                            <div class="contribution-actions">
+                                <button class="btn-approve" onclick="approveContribution(${contribution.id})">
+                                    <i class="fas fa-check"></i> Approve
+                                </button>
+                                <button class="btn-reject" onclick="openRejectionModal(${contribution.id}, '${contribution.full_name}', ${contribution.amount})">
+                                    <i class="fas fa-times"></i> Reject
+                                </button>
+                                <button class="btn-view" onclick="viewUser(${contribution.user_id})">
+                                    <i class="fas fa-eye"></i> View User
+                                </button>
+                            </div>
+                        `;
+                        container.appendChild(div);
+                    });
+                } else {
+                    container.innerHTML = '<p class="text-center" style="padding: 40px; color: #666;">No pending contribution requests</p>';
+                }
+            } catch (error) {
+                console.error('Error loading pending contributions:', error);
+            }
+        }
+
+        // ========== APPROVE USER ==========
+        async function approveUser(userId) {
+            if (!confirm('Activate this user? They will be able to log in and set up their contribution.')) return;
+
+            try {
+                const response = await fetch(`${API_URL}/admin/approve-user`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userId })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    alert('✅ User activated successfully! They will receive an email notification.');
+                    // Refresh all relevant tabs
+                    loadDashboardStats();
+                    loadPendingUsers();
+                    loadAllUsers();
+                } else {
+                    alert('Error: ' + (data.error || 'Failed to activate user'));
+                }
+            } catch (error) {
+                alert('Network error. Please try again.');
+            }
+        }
+
+        // ========== APPROVE CONTRIBUTION ==========
+        async function approveContribution(contributionId) {
+            if (!confirm('Approve this contribution request? The member will be notified via email.')) return;
+
+            try {
+                const response = await fetch(`${API_URL}/admin/approve-contribution`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contributionId,
+                        approvedBy: currentAdmin.id
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    alert('✅ Contribution approved successfully! Member has been notified.');
+                    // Refresh relevant tabs
+                    loadDashboardStats();
+                    loadPendingContributions();
+                    loadAllUsers();
+                } else {
+                    alert('Error: ' + (data.error || 'Failed to approve contribution'));
+                }
+            } catch (error) {
+                alert('Network error. Please try again.');
+            }
+        }
+
+        // ========== REJECTION MODAL FUNCTIONS ==========
+        function openRejectionModal(contributionId, userName, amount) {
+            currentRejectionData = { contributionId, userName, amount };
+
+            document.getElementById('rejectionContributionInfo').innerHTML = `
+                <p><strong>Member:</strong> ${userName}</p>
+                <p><strong>Amount:</strong> ₦${parseFloat(amount).toLocaleString()}</p>
+                <p><strong>Request ID:</strong> ${contributionId}</p>
+            `;
+
+            document.getElementById('rejectionModal').style.display = 'flex';
+            document.getElementById('rejectionReason').focus();
+        }
+
+        function closeRejectionModal() {
+            document.getElementById('rejectionModal').style.display = 'none';
+            document.getElementById('rejectionForm').reset();
+            currentRejectionData = null;
+        }
+
+        document.getElementById('rejectionForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            if (!currentRejectionData) return;
+
+            const rejectionReason = document.getElementById('rejectionReason').value;
+
+            if (!rejectionReason.trim()) {
+                alert('Please provide a rejection reason.');
+                return;
+            }
+
+            if (!confirm('Reject this contribution request? The member will receive the rejection reason via email.')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/admin/reject-contribution`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contributionId: currentRejectionData.contributionId,
+                        rejectedBy: currentAdmin.id,
+                        rejectionReason: rejectionReason
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    alert('✅ Contribution rejected successfully! Member has been notified.');
+                    closeRejectionModal();
+                    // Refresh relevant tabs
+                    loadDashboardStats();
+                    loadPendingContributions();
+                } else {
+                    alert('Error: ' + (data.error || 'Failed to reject contribution'));
+                }
+            } catch (error) {
+                alert('Network error. Please try again.');
+            }
+        });
+
+        // ========== LOAD ALL USERS ==========
+        async function loadAllUsers() {
+            try {
+                const response = await fetch(`${API_URL}/admin/all-users`);
+                const data = await response.json();
+
+                const container = document.getElementById('allUsersList');
+                container.innerHTML = '';
+
+                if (data.success && data.users.length > 0) {
+                    data.users.forEach(user => {
+                        const div = document.createElement('div');
+                        div.className = 'user-item';
+
+                        // Status badges
+                        const statusBadges = [];
+                        if (user.is_active) statusBadges.push('<span class="status-badge status-active">Active</span>');
+                        else statusBadges.push('<span class="status-badge status-pending">Inactive</span>');
+
+                        if (user.contribution_setup_complete) {
+                            statusBadges.push('<span class="status-badge status-approved">Contribution Set</span>');
+                        } else {
+                            statusBadges.push('<span class="status-badge status-pending">No Contribution</span>');
+                        }
+
+                        div.innerHTML = `
+                            <div class="user-info">
+                                <h4>${user.full_name} ${statusBadges.join('')}</h4>
+                                <div class="user-meta">
+                                    <p><i class="fas fa-envelope"></i> ${user.email} • <i class="fas fa-phone"></i> ${user.phone || 'N/A'}</p>
+                                    <p>
+                                        <i class="fas fa-wallet"></i> Balance: ₦${(user.account_balance || 0).toLocaleString()} •
+                                        <i class="fas fa-hand-holding-usd"></i> Contribution: ₦${(user.monthly_contribution || 0).toLocaleString()} •
+                                        <i class="fas fa-calendar"></i> Joined: ${new Date(user.created_at).toLocaleDateString()}
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="user-actions">
+                                ${!user.is_admin ? `
+                                <button class="btn-make-admin" onclick="makeUserAdmin(${user.id})">
+                                    <i class="fas fa-user-shield"></i> Make Admin
+                                </button>
+                                ` : ''}
+                                ${user.is_active ? `
+                                <button class="btn-deactivate" onclick="deactivateUser(${user.id})">
+                                    <i class="fas fa-times"></i> Deactivate
+                                </button>
+                                ` : `
+                                <button class="btn-approve" onclick="approveUser(${user.id})">
+                                    <i class="fas fa-check"></i> Activate
+                                </button>
+                                `}
+                                <button class="btn-view" onclick="viewUser(${user.id})">
+                                    <i class="fas fa-eye"></i> View
+                                </button>
+                            </div>
+                        `;
+                        container.appendChild(div);
+                    });
+                } else {
+                    container.innerHTML = '<p class="text-center" style="padding: 40px; color: #666;">No users found</p>';
+                }
+            } catch (error) {
+                console.error('Error loading all users:', error);
+            }
+        }
+
+        // ========== LOAD PENDING LOANS ==========
+        async function loadPendingLoans() {
+            try {
+                const response = await fetch(`${API_URL}/admin/pending-loans`);
+                const data = await response.json();
+
+                const container = document.getElementById('pendingLoansList');
+                container.innerHTML = '';
+
+                if (data.success && data.loans.length > 0) {
+                    data.loans.forEach(loan => {
+                        const div = document.createElement('div');
+                        div.className = 'loan-item';
+
+                        div.innerHTML = `
+                            <div class="loan-info">
+                                <h4>${loan.full_name} <span class="status-badge status-pending">Pending</span></h4>
+                                <div class="loan-meta">
+                                    <p><i class="fas fa-envelope"></i> ${loan.email}</p>
+                                    <p><i class="fas fa-money-bill-wave"></i> Amount: ₦${parseFloat(loan.amount).toLocaleString()}</p>
+                                    <p><i class="fas fa-bullseye"></i> Purpose: ${loan.purpose}</p>
+                                    <p><i class="fas fa-clock"></i> Duration: ${loan.duration_months} months</p>
+                                    <p><i class="fas fa-calendar"></i> Applied: ${new Date(loan.created_at).toLocaleString()}</p>
+                                </div>
+                            </div>
+                            <div class="loan-actions">
+                                <button class="btn-approve" onclick="approveLoan(${loan.id})">
+                                    <i class="fas fa-check"></i> Approve & Disburse
+                                </button>
+                                <button class="btn-view" onclick="viewUser(${loan.user_id})">
+                                    <i class="fas fa-eye"></i> View Member
+                                </button>
+                            </div>
+                        `;
+                        container.appendChild(div);
+                    });
+                } else {
+                    container.innerHTML = '<p class="text-center" style="padding: 40px; color: #666;">No pending loan applications</p>';
+                }
+            } catch (error) {
+                console.error('Error loading loans:', error);
+            }
+        }
+
+        // ========== LOAD PENDING WITHDRAWALS ==========
+        async function loadPendingWithdrawals() {
+            try {
+                const response = await fetch(`${API_URL}/admin/pending-withdrawals`);
+                const data = await response.json();
+
+                const container = document.getElementById('pendingWithdrawalsList');
+                container.innerHTML = '';
+
+                if (data.success && data.withdrawals.length > 0) {
+                    data.withdrawals.forEach(withdrawal => {
+                        const div = document.createElement('div');
+                        div.className = 'withdrawal-item';
+
+                        div.innerHTML = `
+                            <div class="withdrawal-info">
+                                <h4>${withdrawal.full_name} <span class="status-badge status-pending">Pending</span></h4>
+                                <div class="withdrawal-meta">
+                                    <p><i class="fas fa-envelope"></i> ${withdrawal.email}</p>
+                                    <p><i class="fas fa-money-bill-wave"></i> Amount: ₦${parseFloat(withdrawal.amount).toLocaleString()}</p>
+                                    <p><i class="fas fa-bullseye"></i> Purpose: ${withdrawal.purpose}</p>
+                                    <p><i class="fas fa-university"></i> Bank: ${withdrawal.bank_name}</p>
+                                    <p><i class="fas fa-credit-card"></i> Account: ${withdrawal.account_number} (${withdrawal.account_name})</p>
+                                    <p><i class="fas fa-calendar"></i> Requested: ${new Date(withdrawal.created_at).toLocaleString()}</p>
+                                </div>
+                            </div>
+                            <div class="withdrawal-actions">
+                                <button class="btn-approve" onclick="approveWithdrawal(${withdrawal.id})">
+                                    <i class="fas fa-check"></i> Approve & Process
+                                </button>
+                                <button class="btn-view" onclick="viewUser(${withdrawal.user_id})">
+                                    <i class="fas fa-eye"></i> View Member
+                                </button>
+                            </div>
+                        `;
+                        container.appendChild(div);
+                    });
+                } else {
+                    container.innerHTML = '<p class="text-center" style="padding: 40px; color: #666;">No pending withdrawal requests</p>';
+                }
+            } catch (error) {
+                console.error('Error loading withdrawals:', error);
+            }
+        }
+
+        // ========== EXCEL FUNCTIONS ==========
+        function setupExcelTab() {
+            // Setup Excel import form
+            document.getElementById('excelImportForm').addEventListener('submit', async function(e) {
+                e.preventDefault();
+
+                const fileInput = document.getElementById('excelFile');
+                const narration = document.getElementById('bulkNarration').value;
+
+                if (!fileInput.files.length) {
+                    alert('Please select an Excel file.');
+                    return;
+                }
+
+                if (!narration.trim()) {
+                    alert('Please enter a narration for the bulk transactions.');
+                    return;
+                }
+
+                // Show spinner
+                showSpinner('Processing Excel import...');
+
+                const formData = new FormData();
+                formData.append('file', fileInput.files[0]);
+                formData.append('narration', narration);
+                formData.append('adminId', currentAdmin.id);
+
+                try {
+                    const response = await fetch(`${API_URL}/admin/import-transactions`, {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    const data = await response.json();
+
+                    hideSpinner();
+
+                    if (data.success) {
+                        // Show results in modal
+                        showImportResults(data);
+
+                        // Reset form
+                        document.getElementById('excelImportForm').reset();
+
+                        // Refresh dashboard stats
+                        loadDashboardStats();
+                    } else {
+                        alert('Error: ' + (data.error || 'Failed to process import'));
+                    }
+                } catch (error) {
+                    hideSpinner();
+                    alert('Network error. Please try again.');
+                }
+            });
+        }
+
+        async function exportContributions() {
+            try {
+                showSpinner('Exporting contributions to Excel...');
+
+                const response = await fetch(`${API_URL}/admin/export-contributions`);
+
+                if (!response.ok) {
+                    throw new Error('Failed to export');
+                }
+
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'ctcs-contributions-export.xlsx';
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+
+                hideSpinner();
+                alert('✅ Contributions exported successfully!');
+            } catch (error) {
+                hideSpinner();
+                alert('Error exporting contributions: ' + error.message);
+            }
+        }
+
+        function downloadTemplate() {
+            // FIXED: Use Member ID instead of Email
+            const templateData = [
+                {
+                    'Member ID': 'CTCS-1',  // Changed from 'Member Email'
+                    'Amount': '5000',
+                    'Type': 'credit',
+                    'Note': 'Monthly contribution for January'
+                },
+                {
+                    'Member ID': 'CTCS-2',  // Changed from 'Member Email'
+                    'Amount': '3000',
+                    'Type': 'debit',
+                    'Note': 'Service charge deduction'
+                }
+            ];
+
+            // Create workbook
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.json_to_sheet(templateData);
+
+            // Add column width hints
+            const wscols = [
+                {wch: 15}, // Member ID width
+                {wch: 12}, // Amount width
+                {wch: 10}, // Type width
+                {wch: 30}  // Note width
+            ];
+            ws['!cols'] = wscols;
+
+            XLSX.utils.book_append_sheet(wb, ws, 'Template');
+
+            // Download
+            XLSX.writeFile(wb, 'ctcs-bulk-import-template.xlsx');
+
+            // Updated alert message
+            alert('✅ Template downloaded!\n\nIMPORTANT:\n• Use Member ID (e.g., CTCS-1) not email\n• Type must be "credit" or "debit"\n• Member must be active in system');
+        }
+
+        // ========== OTHER ADMIN FUNCTIONS ==========
+        async function approveLoan(loanId) {
+            if (!confirm('Approve and disburse this loan? The amount will be credited to the member\'s account.')) return;
+
+            try {
+                showSpinner('Processing loan approval...');
+
+                const response = await fetch(`${API_URL}/admin/approve-loan`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        loanId,
+                        adminId: currentAdmin.id
+                    })
+                });
+
+                const data = await response.json();
+
+                hideSpinner();
+
+                if (data.success) {
+                    alert('✅ Loan approved and disbursed successfully! Member has been notified.');
+                    loadDashboardStats();
+                    loadPendingLoans();
+                } else {
+                    alert('Error: ' + (data.error || 'Failed to approve loan'));
+                }
+            } catch (error) {
+                hideSpinner();
+                alert('Network error. Please try again.');
+            }
+        }
+
+        async function approveWithdrawal(withdrawalId) {
+            if (!confirm('Approve and process this withdrawal? The amount will be debited from the member\'s account.')) return;
+
+            try {
+                showSpinner('Processing withdrawal approval...');
+
+                const response = await fetch(`${API_URL}/admin/approve-withdrawal`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        withdrawalId,
+                        adminId: currentAdmin.id
+                    })
+                });
+
+                const data = await response.json();
+
+                hideSpinner();
+
+                if (data.success) {
+                    alert('✅ Withdrawal approved and processed successfully! Member has been notified.');
+                    loadDashboardStats();
+                    loadPendingWithdrawals();
+                } else {
+                    alert('Error: ' + (data.error || 'Failed to approve withdrawal'));
+                }
+            } catch (error) {
+                hideSpinner();
+                alert('Network error. Please try again.');
+            }
+        }
+
+        async function makeUserAdmin(userId) {
+            if (!confirm('Make this user an administrator? They will have full system access.')) return;
+
+            try {
+                showSpinner('Promoting user to admin...');
+
+                const response = await fetch(`${API_URL}/admin/make-admin`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userId })
+                });
+
+                const data = await response.json();
+
+                hideSpinner();
+
+                if (data.success) {
+                    alert('✅ User promoted to administrator!');
+                    loadPendingUsers();
+                    loadAllUsers();
+                } else {
+                    alert('Error: ' + (data.error || 'Failed to make admin'));
+                }
+            } catch (error) {
+                hideSpinner();
+                alert('Network error. Please try again.');
+            }
+        }
+
+        async function deactivateUser(userId) {
+            if (!confirm('Deactivate this user? They will lose dashboard access.')) return;
+
+            try {
+                showSpinner('Deactivating user...');
+
+                const response = await fetch(`${API_URL}/admin/deactivate-user`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ userId })
+                });
+
+                const data = await response.json();
+
+                hideSpinner();
+
+                if (data.success) {
+                    alert('✅ User deactivated!');
+                    loadAllUsers();
+                } else {
+                    alert('Error: ' + (data.error || 'Failed to deactivate'));
+                }
+            } catch (error) {
+                hideSpinner();
+                alert('Network error. Please try again.');
+            }
+        }
+
+        function viewUser(userId) {
+            alert(`View user details for ID: ${userId}\n\nThis feature would show detailed user information, transaction history, and activity logs.`);
+            // In a real implementation, you would open a detailed view modal
+        }
+
+        // ========== LOGOUT ==========
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.clear();
+                window.location.href = 'index.html';
+            }
+        }
+
+        // ========== INITIALIZE ==========
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check admin authentication
+            if (!checkAdminAuth()) return;
+
+            // Set current date
+            document.getElementById('currentDate').textContent = new Date().toLocaleDateString('en-US', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+
+            // Load XLSX library for Excel operations
+            if (typeof XLSX === 'undefined') {
+                const script = document.createElement('script');
+                script.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+                script.onload = () => console.log('XLSX library loaded');
+                document.head.appendChild(script);
+            }
+            
+            // Load initial data
+            loadDashboardStats();
+        });
+    </script>
+</body>
+</html>

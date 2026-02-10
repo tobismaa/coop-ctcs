@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Member Dashboard - CTCS Cooperative</title>
+    <link rel="stylesheet" href="./css/member.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- First Login Modal -->
+    <div id="firstLoginModal" class="first-login-modal">
+        <div class="first-login-content">
+            <div class="logo" style="margin-bottom: 20px; justify-content: center;">
+                <i class="fas fa-handshake" style="font-size: 32px; color: #3498db;"></i>
+            </div>
+
+            <h2>Welcome to CTCS Cooperative!</h2>
+            <p style="text-align: center; color: #666; margin-bottom: 20px;">Set your monthly contribution to get started</p>
+
+            <div class="first-login-required">
+                <i class="fas fa-exclamation-circle"></i>
+                Required before accessing other features
+            </div>
+
+            <form id="firstContributionForm">
+                <div class="form-group">
+                    <label><i class="fas fa-money-bill-wave"></i> Monthly Contribution (₦)</label>
+                    <input type="number" id="initialContributionAmount"
+                           placeholder="Minimum ₦1,000"
+                           required
+                           min="1000"
+                           step="100">
+                    <p class="form-hint">This amount will be deducted monthly</p>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fas fa-comment"></i> Reason (Optional)</label>
+                    <textarea id="initialContributionReason"
+                             placeholder="Why this amount?"
+                             rows="3"></textarea>
+                </div>
+
+                <div class="form-action-box">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-check-circle"></i> Submit for Approval
+                    </button>
+                </div>
+
+                <p class="form-note">
+                    <i class="fas fa-info-circle"></i> Requires admin approval before activation
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo">
+            <i class="fas fa-handshake"></i>
+            <h2>CTCS Co-op</h2>
+        </div>
+
+        <nav class="nav-menu">
+            <a href="member.html" class="nav-item active">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="statement.html" class="nav-item">
+                <i class="fas fa-chart-line"></i>
+                <span>Statement</span>
+            </a>
+            <a href="loan-request.html" class="nav-item">
+                <i class="fas fa-file-invoice-dollar"></i>
+                <span>Apply Loan</span>
+            </a>
+            <a href="withdrawal-request.html" class="nav-item">
+                <i class="fas fa-money-bill-wave"></i>
+                <span>Withdrawal</span>
+            </a>
+            <a href="notifications.html" class="nav-item">
+                <i class="fas fa-bell"></i>
+                <span>Notifications</span>
+                <span class="notification-badge" id="sidebarNotificationCount">0</span>
+            </a>
+        </nav>
+
+        <div class="user-info">
+            <div class="user-avatar" id="userAvatar">M</div>
+            <div class="user-details">
+                <p class="user-name" id="userName">Member</p>
+            </div>
+            <button class="logout-btn" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Header -->
+        <header class="header">
+            <div>
+                <h1 id="welcomeMessage">Welcome back, <span class="welcome-user">Member</span>!</h1>
+                <p style="color: #666; font-size: 13px; margin-top: 4px;">Manage your cooperative account</p>
+            </div>
+            <div class="date-display">
+                <i class="fas fa-calendar"></i>
+                <span id="currentDate"></span>
+                <button class="refresh-btn" onclick="loadDashboardData()">
+                    <i class="fas fa-sync-alt"></i>
+                    <span>Refresh</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Account Summary -->
+        <div class="summary-cards">
+            <div class="summary-card balance">
+                <h3><i class="fas fa-wallet"></i> Account Balance</h3>
+                <p class="amount" id="accountBalance">₦0.00</p>
+                <p class="subtext" id="balanceStatus">No funds available</p>
+            </div>
+
+            <div class="summary-card contribution">
+                <h3><i class="fas fa-hand-holding-usd"></i> Monthly Contribution</h3>
+                <p class="amount" id="monthlyContribution">--</p>
+                <p class="subtext" id="contributionStatus">Not set</p>
+                <div class="summary-card-action">
+                    <button class="action-small-btn" onclick="openUpdateContributionModal()">
+                        <i class="fas fa-edit"></i> Update
+                    </button>
+                </div>
+            </div>
+
+            <div class="summary-card loan">
+                <h3><i class="fas fa-file-invoice-dollar"></i> Active Loan</h3>
+                <p class="amount" id="activeLoanAmount">₦0.00</p>
+                <p class="subtext" id="loanBalance">No active loan</p>
+            </div>
+
+            <div class="summary-card pending">
+                <h3><i class="fas fa-clock"></i> Pending Actions</h3>
+                <p class="amount" id="pendingActions">0</p>
+                <p class="subtext">Awaiting review</p>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+            <!-- Recent Transactions -->
+            <div class="card-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-exchange-alt"></i> Recent Transactions</h2>
+                    <a href="statement.html" class="view-all-link">
+                        View All
+                    </a>
+                </div>
+                <div class="transaction-list" id="recentTransactions">
+                    <div class="transaction-item loading">
+                        <div>
+                            <h4>Loading transactions...</h4>
+                            <p class="date">Please wait</p>
+                        </div>
+                        <div class="amount">₦0.00</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Notifications -->
+            <div class="card-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-bell"></i> Recent Notifications</h2>
+                    <a href="notifications.html" class="view-all-link">
+                        View All
+                    </a>
+                </div>
+                <div class="notification-list" id="recentNotifications">
+                    <div class="notification-item loading">
+                        <div class="notification-header">
+                            <div>
+                                <span class="notification-title">Loading...</span>
+                            </div>
+                        </div>
+                        <div class="notification-message">
+                            Loading notifications
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loan Status -->
+        <div class="card-section">
+            <div class="section-header">
+                <h2><i class="fas fa-file-invoice-dollar"></i> Loan Applications</h2>
+                <a href="loan-request.html" class="view-all-link">
+                    Apply New
+                </a>
+            </div>
+            <div class="loan-cards" id="loanApplications">
+                <div class="loan-card loading">
+                    <h3>Loading loans...</h3>
+                    <p style="color: #666; margin: 8px 0;">Please wait</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Update Contribution Modal -->
+    <div id="updateContributionModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-edit"></i> Update Contribution</h2>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+
+            <div class="current-contribution">
+                <div class="info-item">
+                    <span class="info-label">Current:</span>
+                    <span class="info-value" id="currentContributionAmount">₦0.00</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Status:</span>
+                    <span class="info-value" id="currentContributionStatus">Not set</span>
+                </div>
+            </div>
+
+            <form id="contributionForm">
+                <div class="form-group">
+                    <label><i class="fas fa-money-bill-wave"></i> New Amount (₦)</label>
+                    <input type="number" id="newContributionAmount"
+                           placeholder="Minimum ₦1,000"
+                           required
+                           min="1000"
+                           step="100">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-comment"></i> Reason (Optional)</label>
+                    <textarea id="contributionReason"
+                             placeholder="Why are you changing?"
+                             rows="3"></textarea>
+                </div>
+                <div class="form-action-box">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Submit for Approval</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="./js/member.js"></script>
+</body>
+</html>

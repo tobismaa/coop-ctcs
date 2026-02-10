@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications - CTCS Cooperative</title>
+    <link rel="stylesheet" href="./css/member.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo">
+            <i class="fas fa-handshake"></i>
+            <h2>CTCS Co-op</h2>
+        </div>
+
+        <nav class="nav-menu">
+            <a href="member.html" class="nav-item">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="loan-request.html" class="nav-item">
+                <i class="fas fa-file-invoice-dollar"></i>
+                <span>Apply Loan</span>
+            </a>
+            <a href="withdrawal-request.html" class="nav-item">
+                <i class="fas fa-money-bill-wave"></i>
+                <span>Withdraw</span>
+            </a>
+            <a href="statement.html" class="nav-item">
+                <i class="fas fa-chart-line"></i>
+                <span>Statement</span>
+            </a>
+            <a href="notifications.html" class="nav-item active">
+                <i class="fas fa-bell"></i>
+                <span>Notifications</span>
+                <span class="notification-badge" id="unreadCount">0</span>
+            </a>
+        </nav>
+
+        <div class="user-info">
+            <div class="user-avatar" id="userAvatar">M</div>
+            <div class="user-details">
+                <p class="user-name" id="userName">Member</p>
+            </div>
+            <button class="logout-btn" onclick="logout()">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <header class="header">
+            <div>
+                <h1 id="welcomeMessage">Welcome back, <span class="welcome-user">Member</span>!</h1>
+                <p style="color: #666; font-size: 13px; margin-top: 4px;">Your notifications</p>
+            </div>
+            <div class="date-display">
+                <i class="fas fa-calendar"></i>
+                <span id="currentDate"></span>
+            </div>
+        </header>
+
+        <div class="card-section">
+            <div class="section-header">
+                <h2><i class="fas fa-bell"></i> Your Notifications</h2>
+                <button class="btn btn-primary" onclick="markAllAsRead()">
+                    <i class="fas fa-check-double"></i> Mark All as Read
+                </button>
+            </div>
+
+            <div id="notificationsList">
+                <div class="notification-item loading">
+                    <div class="notification-header">
+                        <div>
+                            <span class="notification-type type-info">Loading</span>
+                            <span class="notification-title">Loading notifications...</span>
+                        </div>
+                        <div>
+                            <span class="notification-time">Just now</span>
+                        </div>
+                    </div>
+                    <div class="notification-message">
+                        Please wait while we load your notifications.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Modal -->
+    <div id="notificationModal" class="notification-modal">
+        <div class="notification-modal-content">
+            <div class="notification-modal-header">
+                <h3><i class="fas fa-bell"></i> Notification Details</h3>
+                <button class="notification-modal-close">&times;</button>
+            </div>
+            <div class="notification-modal-body">
+                <span class="notification-modal-type info">info</span>
+                <h4 class="notification-modal-title">Loading...</h4>
+                <div class="notification-modal-message">Loading notification details...</div>
+                <div class="notification-modal-time">
+                    <i class="fas fa-clock"></i> Just now
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="./js/member.js"></script>
+</body>
+</html>
